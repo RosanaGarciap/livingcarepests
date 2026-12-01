@@ -1,5 +1,4 @@
-@baseUrl = http://localhost:3000/api
-# Cambia '/api' o la ruta base según cómo tengas configurado tu servidor en Express (ej: http://localhost:3000)
+@baseUrl = http://localhost:3000
 
 ### ==========================================
 ### PRUEBAS PARA EL MÉTODO POST (Crear Animal)

@@ -1,18 +1,16 @@
 const express = require('express');
 const router = express.Router();
 const animalsController = require('../controllers/animalsController');
+const requireAuth = require('../middleware/auth');
 
-// GET routes for general  and id params searching
+// PUBLIC: the catalog reads these without login
 router.get('/', animalsController.getAnimals);
 router.get('/:id', animalsController.getAnimalById);
 
-//POST
-router.post('/', animalsController.createAnimal);
-
-//PUT - UPDATE
-router.put('/:id', animalsController.updateAnimal);
-
-//DELETE
-router.delete('/:id', animalsController.deleteAnimal);
+// PROTECTED: need a logged-in user
+router.post('/', requireAuth, animalsController.createAnimal);
+router.put('/:id', requireAuth, animalsController.updateAnimal);
+router.delete('/:id', requireAuth, animalsController.deleteAnimal);
+router.post('/:id/adopt', requireAuth, animalsController.adoptAnimal);
 
 module.exports = router;
