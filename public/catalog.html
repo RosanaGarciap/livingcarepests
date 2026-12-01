@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Livingcare Pets – Catalog</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff; --ink:#1f2937; --navy:#0b2a5b; --blue:#2a7ab8; --blue-dark:#1d4e89;
+  --card-blue:#eaf2fb; --green-dark:#356b22; --muted:#4b5563; --line:#e5e7eb; --tip:#0b2a5b; --tip-ink:#fff;
+  --ok-bg:#e3f2dc; --ok:#2f6b1f; --wait-bg:#fdf0d5; --wait:#8a5a00; --done-bg:#e5e7eb; --done:#4b5563;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0f1722;--ink:#e5e7eb;--navy:#6ea8f0;--blue:#7bb6ea;--blue-dark:#2a5ea3;--card-blue:#18273b;--green-dark:#3f8a2a;--muted:#b4bcc8;--line:#26344a;--tip:#e5e7eb;--tip-ink:#0f1722;--ok-bg:#1f3a22;--ok:#9ad483;--wait-bg:#3a2f14;--wait:#f0c36a;--done-bg:#26344a;--done:#b4bcc8;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#0f1722;--ink:#e5e7eb;--navy:#6ea8f0;--blue:#7bb6ea;--blue-dark:#2a5ea3;--card-blue:#18273b;--green-dark:#3f8a2a;--muted:#b4bcc8;--line:#26344a;--tip:#e5e7eb;--tip-ink:#0f1722;--ok-bg:#1f3a22;--ok:#9ad483;--wait-bg:#3a2f14;--wait:#f0c36a;--done-bg:#26344a;--done:#b4bcc8;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.5}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1200px;margin:0 auto;padding:18px 24px 26px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.25rem;color:var(--blue)}
+.brand svg{width:34px;height:34px}
+.right{display:flex;align-items:center;gap:18px}
+nav{display:flex;gap:10px}
+.nav-item{position:relative;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;color:var(--navy);border:2px solid var(--line);transition:background .2s,color .2s,border-color .2s}
+.nav-item svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nav-item:hover,.nav-item:focus-visible,.nav-item[aria-current="page"]{background:var(--navy);color:var(--bg);border-color:var(--navy)}
+.tip{position:absolute;top:calc(100% + 10px);left:50%;transform:translate(-50%,-4px);background:var(--tip);color:var(--tip-ink);font-size:.8rem;font-weight:600;white-space:nowrap;padding:5px 12px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:5}
+.nav-item:hover .tip,.nav-item:focus-visible .tip{opacity:1;transform:translate(-50%,0)}
+.lang{display:flex;border:2px solid var(--line);border-radius:999px;padding:3px}
+.lang button{font:inherit;font-size:.8rem;font-weight:600;color:var(--navy);background:none;border:0;border-radius:999px;padding:6px 12px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--navy);color:var(--bg)}
+
+.auth{display:flex;align-items:center;gap:10px}
+.auth img{width:34px;height:34px;border-radius:50%}
+.auth .who{font-size:.85rem;font-weight:600;color:var(--navy)}
+.signin,.signout{font:inherit;font-size:.82rem;font-weight:600;background:var(--navy);color:var(--bg);border:0;border-radius:999px;padding:9px 16px;cursor:pointer;white-space:nowrap}
+.signin:hover,.signout:hover{filter:brightness(1.15)}
+.auth .lbl{font-size:.8rem;font-weight:600;color:var(--muted)}
+.auth.attn{outline:3px solid var(--blue);outline-offset:6px;border-radius:999px}
+@media (max-width:760px){header{flex-wrap:wrap}.right{flex-wrap:wrap;gap:10px}.auth .who{display:none}}
+main{max-width:1200px;margin:0 auto;padding:0 24px 64px}
+.hero{text-align:center;padding:8px 0 32px}
+.hero h1{margin:0 0 10px;font-size:clamp(1.9rem,4.5vw,2.8rem);line-height:1.15;font-weight:700;color:var(--blue)}
+.hero p{margin:0 auto 24px;max-width:54ch;color:var(--muted)}
+.search{width:min(100%,420px);font:inherit;padding:14px 22px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.search::placeholder{color:var(--muted)}
+
+.list{background:var(--card-blue);border-radius:28px;padding:20px 24px 14px}
+.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.9rem;margin:0 4px 4px}
+table{width:100%;border-collapse:separate;border-spacing:0 10px}
+th{text-align:left;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--blue-dark);padding:4px 16px}
+td{background:var(--bg);padding:14px 16px;vertical-align:middle}
+td.name{font-weight:600;color:var(--navy)}
+td.act,th.act{text-align:center;width:90px}
+.badge{display:inline-block;font-size:.78rem;font-weight:600;padding:3px 12px;border-radius:999px}
+.badge.available{background:var(--ok-bg);color:var(--ok)}
+.badge.in_process{background:var(--wait-bg);color:var(--wait)}
+.badge.adopted{background:var(--done-bg);color:var(--done)}
+@media (min-width:761px){
+  td:first-child{border-radius:16px 0 0 16px}
+  td:last-child{border-radius:0 16px 16px 0}
+  th.act{text-align:center}
+}
+
+.wrap{position:relative;display:inline-block;border-radius:50%}
+.paw{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:0;background:var(--green-dark);color:#fff;cursor:pointer;transition:transform .15s,filter .15s}
+.paw:hover:not(:disabled){transform:scale(1.08);filter:brightness(1.12)}
+.paw:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+.paw svg{width:24px;height:24px;fill:currentColor}
+.paw .lock{fill:none;stroke:currentColor;stroke-width:2}
+.wrap .tip{top:auto;bottom:calc(100% + 8px);left:auto;right:0;transform:translateY(4px)}
+.wrap:hover .tip,.wrap:focus-visible .tip{opacity:1;transform:none}
+
+.state{text-align:center;color:var(--muted);padding:28px 0}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--navy);color:var(--bg);font-weight:600;font-size:.9rem;padding:12px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:760px){
+  thead{display:none}
+  table,tbody,tr,td{display:block}
+  tr{background:var(--bg);border-radius:18px;padding:10px 16px;margin-bottom:12px}
+  td{padding:6px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  td::before{content:attr(data-label);color:var(--muted);font-size:.8rem}
+  td.act{width:auto}
+  .list{padding:16px}
+}
+@media (max-width:520px){.brand span{font-size:1.05rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="brand" href="/" aria-label="Livingcare Pets">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#2a7ab8"/><g fill="#fff"><ellipse cx="20" cy="25" rx="7" ry="5.5"/><ellipse cx="11" cy="17" rx="3" ry="4"/><ellipse cx="17" cy="12" rx="3" ry="4"/><ellipse cx="23" cy="12" rx="3" ry="4"/><ellipse cx="29" cy="17" rx="3" ry="4"/></g></svg>
+    <span>Livingcare Pets</span>
+  </a>
+  <div class="right">
+    <div id="auth" class="auth"></div>
+    <nav aria-label="Main">
+      <a class="nav-item" href="/">
+        <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>
+        <span class="tip" data-i18n="nav_home">Home</span>
+      </a>
+      <a class="nav-item" href="/catalog" aria-current="page">
+        <svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg>
+        <span class="tip" data-i18n="nav_catalog">Catalog</span>
+      </a>
+      <a class="nav-item" href="/#contact">
+        <svg viewBox="0 0 24 24"><path d="M5 4h3.5l1.7 4.3-2.1 1.4a11 11 0 0 0 5.9 5.9l1.4-2.1L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A15.5 15.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4Z"/></svg>
+        <span class="tip" data-i18n="nav_contact">Contact Us</span>
+      </a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="es" aria-pressed="false">ES</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 data-i18n="h1">Meet our Friends</h1>
+    <p data-i18n="sub">Every pet below is waiting for a home. Tap the paw to start an adoption.</p>
+    <input class="search" id="q" type="search" data-i18n-ph="search" placeholder="Search by name, species or breed" autocomplete="off">
+  </section>
+
+  <section class="list" aria-live="polite">
+    <div class="meta"><span id="count"></span></div>
+    <table>
+      <thead><tr>
+        <th data-i18n="c_name">Name</th><th data-i18n="c_species">Species</th><th data-i18n="c_breed">Breed</th>
+        <th data-i18n="c_age">Age (yrs)</th><th data-i18n="c_sex">Sex</th><th data-i18n="c_status">Status</th><th class="act" data-i18n="c_adopt">Adopt</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="state" id="state"></div>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var API='/animals'; // GET -> getAnimals in animalsController.js
+  var T={
+    en:{nav_home:'Home',nav_catalog:'Catalog',nav_contact:'Contact Us',h1:'Meet our Friends',sub:'Every pet below is waiting for a home. Tap the paw to start an adoption.',search:'Search by name, species or breed',c_name:'Name',c_species:'Species',c_breed:'Breed',c_age:'Age (yrs)',c_sex:'Sex',c_status:'Status',c_adopt:'Adopt',available:'Available',in_process:'In process',adopted:'Adopted',female:'Female',male:'Male',na:'Not available for adoption',adopt_btn:'Adopt',loading:'Loading Friends…',empty:'No Friends found.',count:'{n} Friends',toast:'Adoption request started for {n}',error:'Could not load the Friends. Please try again later.',need_login:'Please sign in to adopt',adopt_ok:'Adoption request started for {n}',adopt_taken:'Sorry, someone else just requested this Friend',adopt_err:'Something went wrong. Please try again.'},
+    es:{nav_home:'Inicio',nav_catalog:'Catálogo',nav_contact:'Contáctanos',h1:'Conoce a nuestros Amigos',sub:'Cada mascota de la lista espera un hogar. Toca la patita para iniciar una adopción.',search:'Buscar por nombre, especie o raza',c_name:'Nombre',c_species:'Especie',c_breed:'Raza',c_age:'Edad (años)',c_sex:'Sexo',c_status:'Estado',c_adopt:'Adoptar',available:'Disponible',in_process:'En proceso',adopted:'Adoptado',female:'Hembra',male:'Macho',na:'No disponible para adopción',adopt_btn:'Adoptar',loading:'Cargando Amigos…',empty:'No se encontraron Amigos.',count:'{n} Amigos',toast:'Solicitud de adopción iniciada para {n}',error:'No se pudieron cargar los Amigos. Inténtalo más tarde.',need_login:'Inicia sesión para adoptar',adopt_ok:'Solicitud de adopción iniciada para {n}',adopt_taken:'Lo sentimos, alguien acaba de solicitar a este Amigo',adopt_err:'Algo salió mal. Inténtalo de nuevo.'}
+  };
+  var lang='en',data=[],loading=true,failed=false,query='';
+  var $=function(s){return document.querySelector(s)};
+  var PAW='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" rx="5.5" ry="4.5"/><ellipse cx="5" cy="11" rx="2.2" ry="3"/><ellipse cx="9.5" cy="6.5" rx="2.2" ry="3"/><ellipse cx="14.5" cy="6.5" rx="2.2" ry="3"/><ellipse cx="19" cy="11" rx="2.2" ry="3"/>';
+  var LOCK='<circle cx="19" cy="19" r="5" fill="var(--line)" stroke="none"/><rect x="16.6" y="18.6" width="4.8" height="3.6" rx=".8" fill="currentColor" stroke="none"/><path class="lock" d="M17.6 18.6v-1.2a1.4 1.4 0 0 1 2.8 0v1.2"/>';
+  function t(k){return T[lang][k]}
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  function cell(key,content,cls){var td=el('td',cls);td.setAttribute('data-label',t(key));if(content&&content.nodeType)td.appendChild(content);else td.textContent=content;return td}
+  function toast(m){var x=$('#toast');x.textContent=m;x.classList.add('show');clearTimeout(toast.id);toast.id=setTimeout(function(){x.classList.remove('show')},2600)}
+  // Adoption: needs login. POST /animals/:id/adopt
+  function adopt(a){
+    fetch('/animals/'+encodeURIComponent(a._id)+'/adopt',{method:'POST',credentials:'same-origin'})
+      .then(function(r){
+        if(r.status===401){toast(t('need_login'));window.scrollTo({top:0,behavior:'smooth'});var x=document.getElementById('auth');x.classList.add('attn');setTimeout(function(){x.classList.remove('attn')},2500);return}
+        if(r.ok){a.adoption_status='in_process';render();toast(t('adopt_ok').replace('{n}',a.name));return}
+        if(r.status===409){toast(t('adopt_taken'));load();return}
+        throw 0;
+      })
+      .catch(function(){toast(t('adopt_err'))});
+  }
+
+  function pawCell(a,status){
+    var wrap=el('span','wrap'),btn=el('button','paw'),blocked=status!=='available';
+    btn.type='button';
+    btn.setAttribute('aria-label',blocked?t('na'):t('adopt_btn')+' '+a.name);
+    btn.innerHTML=PAW+(blocked?LOCK:'')+'</svg>';
+    if(blocked){
+      btn.disabled=true;
+      wrap.tabIndex=0;
+      wrap.appendChild(btn);
+      wrap.appendChild(el('span','tip',t('na')));
+    }else{
+      btn.addEventListener('click',function(){adopt(a)});
+      wrap.appendChild(btn);
+    }
+    return wrap;
+  }
+
+  function render(){
+    var q=query.trim().toLowerCase(),rows=$('#rows');
+    rows.textContent='';
+    var list=data.filter(function(a){return !q||[a.name,a.species,a.breed_primary].join(' ').toLowerCase().indexOf(q)>-1});
+    list.forEach(function(a){
+      var status=a.adoption_status||'available',sex=String(a.sex||'').toLowerCase(),tr=el('tr');
+      tr.appendChild(cell('c_name',a.name,'name'));
+      tr.appendChild(cell('c_species',a.species));
+      tr.appendChild(cell('c_breed',a.breed_primary));
+      tr.appendChild(cell('c_age',a.age==null?'—':String(a.age)));
+      tr.appendChild(cell('c_sex',t(sex)||a.sex||'—'));
+      tr.appendChild(cell('c_status',el('span','badge '+status,t(status)||status)));
+      tr.appendChild(cell('c_adopt',pawCell(a,status),'act'));
+      rows.appendChild(tr);
+    });
+    $('#state').textContent=loading?t('loading'):(failed?t('error'):(list.length?'':t('empty')));
+    $('#count').textContent=(loading||failed)?'':t('count').replace('{n}',list.length);
+  }
+
+  function apply(l){
+    lang=l;document.documentElement.lang=l;
+    document.querySelectorAll('[data-i18n]').forEach(function(e){e.textContent=t(e.getAttribute('data-i18n'))});
+    document.querySelectorAll('[data-i18n-ph]').forEach(function(e){e.placeholder=t(e.getAttribute('data-i18n-ph'))});
+    document.querySelectorAll('.nav-item').forEach(function(a){a.setAttribute('aria-label',a.querySelector('.tip').textContent)});
+    document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.lang===l))});
+    render();
+  }
+
+  var saved='en';
+  try{saved=localStorage.getItem('lcp-lang')||'en'}catch(e){}
+  apply(T[saved]?saved:'en');
+  document.querySelectorAll('.lang button').forEach(function(b){
+    b.addEventListener('click',function(){apply(b.dataset.lang);try{localStorage.setItem('lcp-lang',b.dataset.lang)}catch(e){}});
+  });
+  $('#q').addEventListener('input',function(e){query=e.target.value;render()});
+
+  function load(){
+    failed=false;
+    return fetch(API,{headers:{Accept:'application/json'}})
+      .then(function(r){if(!r.ok)throw 0;return r.json()})
+      .then(function(d){if(!Array.isArray(d))throw 0;data=d})
+      .catch(function(){data=[];failed=true})
+      .then(function(){loading=false;render()});
+  }
+  load();
+})();
+</script>
+<script src="/js/auth.js" defer></script>
+</body>
+</html>

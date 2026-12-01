@@ -1,0 +1,29 @@
+@baseUrl = http://localhost:3000
+
+### Who am I? (no session -> {"user":null})
+GET {{baseUrl}}/auth/me
+
+### 1) Log in once in the browser at {{baseUrl}}/catalog (Sign in button)
+### 2) DevTools > Application > Cookies > copy the value of lcp_token
+### 3) Paste it below to call protected routes from this file
+@token = PASTE_COOKIE_VALUE_HERE
+
+### Create an animal (needs login)
+POST {{baseUrl}}/animals
+Content-Type: application/json
+Cookie: lcp_token={{token}}
+
+{
+  "name": "Misu",
+  "species": "Cat",
+  "breed_primary": "Domestic Shorthair",
+  "age": 2,
+  "sex": "Female"
+}
+
+### Start an adoption (needs login) - replace the id
+POST {{baseUrl}}/animals/64f1c2a9b3e4a1d2c3b4a5f6/adopt
+Cookie: lcp_token={{token}}
+
+### Without cookie -> 401
+POST {{baseUrl}}/animals/64f1c2a9b3e4a1d2c3b4a5f6/adopt
