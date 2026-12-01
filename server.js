@@ -47,5 +47,6 @@ app.use('/api-docs', swaggerUi.serve, (req, res, next) => {
 // API routes
 app.use('/auth', require('./routes/auth'));
 app.use('/animals', require('./routes/index'));
+app.use('/adopters', require('./routes/adopters'));
 
 app.listen(port, () => console.log(`server started on port ${port}`));
