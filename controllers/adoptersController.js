@@ -77,14 +77,14 @@ exports.createAdopter = async (req, res) => {
 exports.updateAdopter = async (req, res) => {
     try {
         const idCheck = idValidation(req.params.id);
-                if (idCheck.error) {
+        if (idCheck.error) {
             return res.status(400).json({ error: 'Invalid ID format' });
         }
         const { error, value } = updateValidation(req.body);
         if (error) {
             return res.status(400).json({ error: error.details[0].message });
         }
-        const result = await Adopter.findByIdAndUpdate(req.params.id, value);
+        const result = await Adopter.findByIdAndUpdate(req.params.id, value, { runValidators: true });
         if (!result) {
             return res.status(404).json({ error: 'Adopter not found' });
         }

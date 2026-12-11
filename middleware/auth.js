@@ -1,12 +1,29 @@
 const jwt = require('jsonwebtoken');
 
-module.exports = (req, res, next) => {
-    const token = req.headers['authorization']?.split(' ')[1];
-    if (!token) return res.status(401).json({ error: 'Debes iniciar sesión' });
+const COOKIE = 'lcp_token';
 
-    jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
-        if (err) return res.status(403).json({ error: 'Token inválido o vencido' });
-        req.user = decoded;
-        next();
-    });
+// Reads the session cookie. Returns the user payload or null.
+function getUser(req) {
+    const token = req.cookies && req.cookies[COOKIE];
+    if (!token || !process.env.JWT_SECRET) return null;
+    try {
+        return jwt.verify(token, process.env.JWT_SECRET);
+    } catch (err) {
+        return null;
+    }
 }
+
+// Protects a route: 401 if there is no valid session.
+function requireAuth(req, res, next) {
+    const user = getUser(req);
+    if (!user) {
+        return res.status(401).json({ error: 'Authentication required' });
+    }
+    req.user = user;
+    next();
+}
+
+module.exports = requireAuth;
+module.exports.requireAuth = requireAuth;
+module.exports.getUser = getUser;
+module.exports.COOKIE = COOKIE;

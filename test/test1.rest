@@ -4,10 +4,10 @@ GET http://localhost:3000/animals
 ### ---
 
 ### Obtener un contacto por ID (Reemplaza el ID de ejemplo por uno real de tu base de datos)
-GET http://localhost:3000/animals?id=6ac108bb87fc73a4a483e876
+GET http://localhost:3000/animals/6ac108bb87fc73a4a483e876
 
-### Root path
-GET http://localhost:3000/
+### Health check
+GET http://localhost:3000/health
 
 ### TEST contact 4: Ana López
 POST http://localhost:3000/animals

@@ -1,38 +1,5 @@
 const Joi = require('joi');
-
-const mongoose = require('mongoose');
-
-//Schema with required information fields
-
-const animalSchema = new mongoose.Schema({
-    name: {
-        type:String, 
-        required: true
-    },
-    species: {
-        type: String,
-        required: true
-    },
-    breed_primary: {
-        type: String,
-        required: true        
-    },
-    age:{
-        type: Number
-    },
-    sex:{
-        type: String
-    },
-    accessed:{
-        type: Date
-    },
-    adoption_status: {
-        type: String,
-        enum: ['available', 'in_process', 'adopted'],
-        default: 'available'
-    }
-});
-
+const Animal = require('../models/animal');
 // 2. Scheme JOI (Estructura de la solicitud HTTP)
 //This declaration  is used to validate the data sent in the request body when creating or updating an animal. 
 // It ensures that the required fields are present and meet the specified criteria before proceeding with database oparations. 
@@ -46,20 +13,17 @@ const registerValidation = (data) => {
         breed_primary: Joi.string().min(6).required(),
         age: Joi.number().allow(null).default(null),
         sex: Joi.string().valid('Female', 'Male', 'female', 'male').required(),
-        accessed: Joi.date().default(Date.now),
-        adoption_status: Joi.string().valid('available', 'in_process', 'adopted').default('available')
+        adoption_status: Joi.string().valid('available', 'in_process', 'adopted').default('available'),
+        accessed: Joi.date().default(Date.now)
     });
     return schema.validate(data);
 };
-
-// JOI and MONGOOSE Models
-const Animal = mongoose.models.Animal || mongoose.model('Animal', animalSchema,'animals');
 
 //GET: Request all animals or one by ID
 exports.getAnimals = async (req, res) => {
     try {
         // If there is no id returns the whole list
-        const animals = await Animal.find();
+        const animals = await Animal.find().select('-adopted_by');
         return res.status(200).json(animals);
     } catch (error) {
         //Internal server error
@@ -82,7 +46,7 @@ exports.getAnimalById = async (req,res) =>{
         }
 
         //if URL contains id parameter then
-        const animal = await Animal.findById(req.params.id);
+        const animal = await Animal.findById(req.params.id).select('-adopted_by');
         if (!animal) {
             return res.status(404).json({error: 'The animal doesn\'t exist'});
         }
@@ -99,7 +63,7 @@ exports.getAnimalById = async (req,res) =>{
 
 /**
  * @swagger
- * /api/animals:
+ * /animals:
  *   post:
  *     summary: Create a new animal
  *     tags: [Animals]
@@ -113,7 +77,6 @@ exports.getAnimalById = async (req,res) =>{
  *               - name
  *               - species
  *               - breed_primary
- *               - age
  *               - sex
  *             properties:
  *               name:
@@ -131,9 +94,14 @@ exports.getAnimalById = async (req,res) =>{
  *               sex:
  *                 type: string
  *                 example: Male
+ *               adoption_status:
+ *                 type: string
+ *                 enum: [available, in_process, adopted]
+ *                 example: available
  *               accessed:
- *                 type: boolean
- *                 example: false
+ *                 type: string
+ *                 format: date
+ *                 example: 2025-05-20
  *     responses:
  *       201:
  *         description: Animal created
@@ -164,8 +132,8 @@ exports.createAnimal = async (req,res) => {
             breed_primary: value.breed_primary,
             age: value.age,
             sex: value.sex,
-            accessed: value.accessed,
-            adoption_status: value.adoption_status
+            adoption_status: value.adoption_status,
+            accessed: value.accessed
         });
         const savedAnimal = await newAnimal.save();
         // returns ID and code 201 for new record added
@@ -191,15 +159,8 @@ exports.updateAnimal = async (req,res) => {
             return res.status(400).json({error: error.details[0].message});
         }
 
-        const updateData = {
-            name: req.body.name,
-            species: req.body.species,
-            breed_primary: req.body.breed_primary,
-            age: req.body.age,
-            sex: req.body.sex,
-            accessed: req.body.accessed,
-            adoption_status: req.body.adoption_status
-        };
+        // Only the fields that passed Joi validation (no undefined values)
+        const updateData = value;
 
         const result = await Animal.findByIdAndUpdate(animalId, updateData, { new: true, runValidators: true });
         if (!result) {
@@ -221,8 +182,8 @@ const updateValidation = (data) => {
         breed_primary: Joi.string().min(6).optional(),
         age: Joi.number().allow(null).optional(),
         sex: Joi.string().valid('Female', 'Male', 'female', 'male').optional(),
-        accessed: Joi.date().optional(),
-        adoption_status: Joi.string().valid('available', 'in_process', 'adopted').optional()
+        adoption_status: Joi.string().valid('available', 'in_process', 'adopted').optional(),
+        accessed: Joi.date().optional()
     }).min(1); // At least one field must be provided.
     return schema.validate(data);
 }
@@ -241,9 +202,37 @@ exports.deleteAnimal = async (req,res)=>{
        if (!result) {
         return res.status(404).json({error: "The Animal selected is not in the record"})
        }
-    return res.status(200).json({error: "Animal deleted successfully"})
+    return res.status(200).json({message: "Animal deleted successfully"})
 
     } catch (error) {
         return res.status(400).json({error: error.message});
     }
 }
+
+//POST /animals/:id/adopt: a logged-in user starts an adoption
+exports.adoptAnimal = async (req, res) => {
+    try {
+        const { error } = idValidation(req.params.id);
+        if (error) {
+            return res.status(400).json({error: 'Invalid ID format'});
+        }
+
+        // Atomic: only changes the animal if it is still available
+        const updated = await Animal.findOneAndUpdate(
+            { _id: req.params.id, adoption_status: 'available' },
+            { adoption_status: 'in_process', adopted_by: req.user.id },
+            { new: true }
+        );
+        if (updated) {
+            return res.status(200).json({ id: updated._id, adoption_status: updated.adoption_status });
+        }
+
+        const exists = await Animal.exists({ _id: req.params.id });
+        if (!exists) {
+            return res.status(404).json({error: 'Animal not found'});
+        }
+        return res.status(409).json({error: 'This animal is not available for adoption'});
+    } catch (error) {
+        return res.status(500).json({error: error.message});
+    }
+};

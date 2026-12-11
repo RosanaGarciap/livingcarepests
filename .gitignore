@@ -1,3 +1,5 @@
 # --- NODE.JS ---
 node_modules/
 .env
+.env.example
+test/
