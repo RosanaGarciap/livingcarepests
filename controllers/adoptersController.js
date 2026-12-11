@@ -1,5 +1,5 @@
 const Joi = require('joi');
-const Adopter = require('../models/adopter');
+const Adopter = require('../models/adopters');
 // Joi validations
 const idValidation = (id) => {
     return Joi.string().hex().length(24).required().validate(id);

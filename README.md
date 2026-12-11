@@ -12,7 +12,6 @@ A webpage for animal's shelters.
 | `/` | Home (`public/index.html`) |
 | `/catalog` | Friends list from MongoDB (`public/catalog.html`) |
 | `/animals` | REST API. GET is public; POST, PUT, DELETE and `POST /animals/:id/adopt` need login |
-| `/adopters` | Adopters API (all routes need login) |
 | `/auth/google`, `/auth/github` | Start the OAuth 2.0 login |
 | `/auth/providers` | Which providers are configured |
 | `/auth/me`, `/auth/logout` | Current user / sign out |

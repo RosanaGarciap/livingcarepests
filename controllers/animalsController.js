@@ -1,5 +1,42 @@
 const Joi = require('joi');
-const Animal = require('../models/animal');
+
+const mongoose = require('mongoose');
+
+//Schema with required information fields
+
+const animalSchema = new mongoose.Schema({
+    name: {
+        type:String, 
+        required: true
+    },
+    species: {
+        type: String,
+        required: true
+    },
+    breed_primary: {
+        type: String,
+        required: true        
+    },
+    age:{
+        type: Number
+    },
+    sex:{
+        type: String
+    },
+    adoption_status:{
+        type: String,
+        enum: ['available', 'in_process', 'adopted'],
+        default: 'available'
+    },
+    adopted_by:{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User'
+    },
+    accessed:{
+        type: Date
+    }
+});
+
 // 2. Scheme JOI (Estructura de la solicitud HTTP)
 //This declaration  is used to validate the data sent in the request body when creating or updating an animal. 
 // It ensures that the required fields are present and meet the specified criteria before proceeding with database oparations. 
@@ -18,6 +55,9 @@ const registerValidation = (data) => {
     });
     return schema.validate(data);
 };
+
+// JOI and MONGOOSE Models
+const Animal = mongoose.models.Animal || mongoose.model('Animal', animalSchema,'animals');
 
 //GET: Request all animals or one by ID
 exports.getAnimals = async (req, res) => {
